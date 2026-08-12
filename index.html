@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir Warung SWAG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #0b1f14; color: #f3f4f6; }
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: #0b1f14; }
+        ::-webkit-scrollbar-thumb { background: #1f4732; border-radius: 9999px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500 selection:text-black">
+
+    <!-- Header / Navbar Atas -->
+    <header class="bg-[#0f291c] border-b border-[#1f4732] px-4 py-3 flex justify-between items-center sticky top-0 z-30 shadow-md">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center text-slate-950 font-black text-base shadow">
+                S
+            </div>
+            <div>
+                <h1 class="font-bold text-sm text-amber-400 leading-tight">Warung SWAG</h1>
+                <p class="text-[10px] text-emerald-300/80">Sahnun Warung Atas Got</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="switchTab('kasir')" id="tab-btn-kasir" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow transition">
+                <i class="ph ph-storefront text-sm"></i> Kasir
+            </button>
+            <button onclick="switchTab('hutang')" id="tab-btn-hutang" class="px-3 py-1.5 rounded-lg bg-[#143825] text-emerald-200 font-medium text-xs flex items-center gap-1.5 hover:bg-[#1f4732] transition">
+                <i class="ph ph-book-bookmark text-sm"></i> Hutang
+            </button>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 flex flex-col p-3 md:p-6 max-w-5xl mx-auto w-full gap-4">
+
+        <!-- KONTEN TAB KASIR -->
+        <div id="section-kasir" class="flex flex-col gap-4">
+            
+            <!-- Kotak Pencarian Barang -->
+            <div class="bg-[#0f291c] p-3 md:p-4 rounded-2xl border border-[#1f4732] shadow-lg">
+                <label class="block text-xs font-semibold text-amber-400/90 mb-1.5 flex items-center gap-1">
+                    <i class="ph ph-magnifying-glass text-sm"></i> Cari Nama Barang atau Pilih Kategori di Bawah
+                </label>
+                <div class="relative">
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Ketik nama barang (misal: Surya, Indomie, Soto)..." 
+                        class="w-full bg-[#0b1f14] border border-[#2b5c42] rounded-xl px-4 py-3 text-sm text-white placeholder-emerald-700/60 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400">
+                </div>
+            </div>
+
+            <!-- Tombol Kategori Cepat (Horizontal Scroll) -->
+            <div class="bg-[#0f291c] p-3 rounded-2xl border border-[#1f4732] shadow-md">
+                <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400 block mb-2">Pilih Kategori Barang</span>
+                <div id="category-buttons" class="flex gap-2 overflow-x-auto pb-1">
+                    <!-- Tombol kategori dirender dinamis -->
+                </div>
+            </div>
+
+            <!-- Daftar / Hasil Barang -->
+            <div class="bg-[#0f291c] rounded-2xl border border-[#1f4732] p-4 shadow-lg flex flex-col">
+                <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300 mb-3 flex items-center justify-between">
+                    <span id="list-title">Daftar Barang (Semua Kategori)</span>
+                    <span id="result-count" class="text-[10px] bg-[#143825] px-2 py-0.5 rounded text-amber-400">0 Barang</span>
+                </h2>
+                <div id="product-list" class="grid grid-cols-1 md:grid-cols-2 gap-2 max-h-72 overflow-y-auto pr-1">
+                    <div class="col-span-full text-center py-8 text-emerald-600 text-xs">
+                        Pilih kategori di atas atau ketik nama barang untuk mulai belanja.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Keranjang Belanja -->
+            <div class="bg-[#0f291c] rounded-2xl border border-[#1f4732] p-4 shadow-lg flex flex-col">
+                <div class="flex justify-between items-center mb-3 border-b border-[#1f4732] pb-2">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                        <i class="ph ph-shopping-cart text-sm"></i> Keranjang Belanja
+                    </h2>
+                    <button onclick="clearCart()" class="text-[11px] text-rose-400 hover:text-rose-300 flex items-center gap-1 bg-rose-500/10 px-2 py-1 rounded transition">
+                        <i class="ph ph-trash"></i> Kosongkan
+                    </button>
+                </div>
+
+                <div id="cart-list" class="space-y-2 max-h-60 overflow-y-auto mb-4 pr-1">
+                    <div class="text-center py-6 text-emerald-700 text-xs">
+                        Keranjang masih kosong. Pilih barang dari kategori di atas.
+                    </div>
+                </div>
+
+                <!-- Bagian Total & Tombol Bayar -->
+                <div class="bg-[#0b1f14] p-3 rounded-xl border border-[#1f4732] flex flex-col gap-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs text-emerald-300">Total Tagihan:</span>
+                        <span id="cart-total" class="text-lg font-extrabold text-amber-400">Rp0</span>
+                    </div>
+                    <button onclick="openCheckoutModal()" class="w-full bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
+                        <i class="ph ph-wallet text-base"></i> Lanjut Pembayaran
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- KONTEN TAB HUTANG -->
+        <div id="section-hutang" class="hidden flex flex-col gap-4">
+            <div class="bg-[#0f291c] p-4 rounded-2xl border border-[#1f4732] flex justify-between items-center shadow-lg">
+                <div>
+                    <h2 class="font-bold text-sm text-amber-400">Buku Hutang (Kasbon)</h2>
+                    <p class="text-[11px] text-emerald-300/80">Catatan piutang pelanggan warung</p>
+                </div>
+                <div class="text-right bg-[#0b1f14] px-3 py-1.5 rounded-xl border border-[#1f4732]">
+                    <span class="text-[9px] text-emerald-400 block">Total Piutang</span>
+                    <span id="total-debt-amount" class="text-xs font-bold text-rose-400">Rp0</span>
+                </div>
+            </div>
+
+            <div class="bg-[#0f291c] p-3 rounded-2xl border border-[#1f4732]">
+                <input type="text" id="search-debt" oninput="renderDebtList()" placeholder="Cari nama pelanggan..." 
+                    class="w-full bg-[#0b1f14] border border-[#2b5c42] rounded-xl px-4 py-2.5 text-xs text-white placeholder-emerald-700/60 focus:outline-none focus:border-amber-400">
+            </div>
+
+            <div id="debt-list" class="space-y-2 overflow-y-auto max-h-96 pr-1">
+                <!-- Data Hutang -->
+            </div>
+        </div>
+
+    </main>
+
+    <!-- MODAL PEMBAYARAN -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 overflow-y-auto">
+        <div class="bg-[#0f291c] border-2 border-amber-500/50 rounded-2xl w-full max-w-md p-5 shadow-2xl flex flex-col gap-4 my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center border-b border-[#1f4732] pb-2">
+                <h3 class="font-bold text-sm text-amber-400 flex items-center gap-2">
+                    <i class="ph ph-credit-card text-base"></i> Pembayaran Kasir
+                </h3>
+                <button onclick="closeCheckoutModal()" class="text-emerald-400 hover:text-white p-1.5 bg-[#143825] rounded-lg"><i class="ph ph-x text-base"></i></button>
+            </div>
+
+            <div class="bg-[#0b1f14] p-3 rounded-xl border border-[#1f4732] flex justify-between items-center">
+                <span class="text-xs text-emerald-300">Total Belanja:</span>
+                <span id="modal-total-text" class="text-base font-extrabold text-amber-400">Rp0</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="setPaymentMethod('tunai')" id="btn-method-tunai" class="py-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs transition">Tunai</button>
+                <button onclick="setPaymentMethod('hutang')" id="btn-method-hutang" class="py-3 rounded-xl border border-[#1f4732] bg-[#0b1f14] text-emerald-400 font-semibold text-xs transition">Hutang / Kasbon</button>
+            </div>
+
+            <!-- Bagian Tunai -->
+            <div id="section-tunai" class="space-y-3">
+                <label class="text-[11px] text-emerald-300 block">Uang Diterima (Tunai)</label>
+                <input type="number" id="cash-input" oninput="calculateChange()" placeholder="Masukkan nominal uang..." 
+                    class="w-full bg-[#0b1f14] border border-[#2b5c42] rounded-xl px-3 py-3 text-sm text-white focus:outline-none focus:border-amber-400">
+                
+                <div class="grid grid-cols-4 gap-1.5">
+                    <button onclick="setCash(5000)" class="bg-[#143825] hover:bg-[#1f4732] py-2.5 rounded-lg text-xs text-emerald-200 font-medium">5rb</button>
+                    <button onclick="setCash(10000)" class="bg-[#143825] hover:bg-[#1f4732] py-2.5 rounded-lg text-xs text-emerald-200 font-medium">10rb</button>
+                    <button onclick="setCash(20000)" class="bg-[#143825] hover:bg-[#1f4732] py-2.5 rounded-lg text-xs text-emerald-200 font-medium">20rb</button>
+                    <button onclick="setCash(50000)" class="bg-[#143825] hover:bg-[#1f4732] py-2.5 rounded-lg text-xs text-emerald-200 font-medium">50rb</button>
+                </div>
+
+                <div class="flex justify-between items-center bg-[#0b1f14] p-3 rounded-xl border border-[#1f4732]">
+                    <span class="text-xs text-emerald-300">Kembalian:</span>
+                    <span id="change-text" class="text-sm font-bold text-emerald-400">Rp0</span>
+                </div>
+            </div>
+
+            <!-- Bagian Hutang (Selalu tampil terang dan mudah diisi) -->
+            <div id="section-hutang-pembayaran" class="space-y-3 hidden bg-[#06120b] p-4 rounded-xl border-2 border-amber-500/80 shadow-inner">
+                <label class="text-xs font-bold text-amber-400 block flex items-center gap-1.5">
+                    <i class="ph ph-user-plus text-base"></i> Tulis Nama Pelanggan (Kasbon):
+                </label>
+                <input type="text" id="debtor-name" placeholder="Wajib isi nama pelanggan..." autocomplete="name" required 
+                    class="w-full bg-[#0b1f14] border-2 border-amber-400 rounded-xl px-4 py-3.5 text-sm text-white placeholder-emerald-600 focus:outline-none focus:bg-[#040c07] shadow">
+                <p class="text-[10px] text-emerald-300">Data ini otomatis masuk ke Buku Hutang warung Anda.</p>
+            </div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeCheckoutModal()" class="flex-1 bg-[#143825] hover:bg-[#1f4732] text-emerald-200 py-3 rounded-xl font-semibold text-xs">Batal</button>
+                <button onclick="processPaymentFinal()" class="flex-1 bg-amber-500 hover:bg-amber-400 text-slate-950 py-3 rounded-xl font-bold text-xs shadow-lg">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL NOTIFIKASI -->
+    <div id="custom-alert" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-[#0f291c] border border-[#1f4732] rounded-2xl w-full max-w-xs p-5 text-center shadow-2xl">
+            <div id="alert-icon" class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2.5 text-lg">
+                <i class="ph ph-check"></i>
+            </div>
+            <h4 id="alert-title" class="text-sm font-bold text-white mb-1">Berhasil</h4>
+            <p id="alert-message" class="text-xs text-emerald-300/80 mb-4">Transaksi berhasil.</p>
+            <button onclick="closeAlert()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 py-2.5 rounded-xl font-bold text-xs">OK</button>
+        </div>
+    </div>
+
+    <!-- SCRIPT UTAMA & DATABASE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Database Warung SWAG Lengkap Sesuai Kategori
+        const productDatabase = [
+            { id: 1, name: "Zelo (Bungkus)", category: "Rokok", price: 18000, desc: "Bungkus" },
+            { id: 2, name: "Lucky Strike (Bungkus)", category: "Rokok", price: 37000, desc: "Bungkus" },
+            { id: 3, name: "Scorpion (Bungkus)", category: "Rokok", price: 34000, desc: "Bungkus" },
+            { id: 4, name: "PAD (Bungkus)", category: "Rokok", price: 14000, desc: "Bungkus" },
+            { id: 5, name: "Surya (Satuan/Batang)", category: "Rokok", price: 2500, desc: "Satuan" },
+            { id: 6, name: "Surya (Bungkus)", category: "Rokok", price: 30000, desc: "Bungkus" },
+            { id: 7, name: "Humer (Bungkus)", category: "Rokok", price: 13000, desc: "Bungkus" },
+            { id: 8, name: "Novem (Bungkus)", category: "Rokok", price: 20000, desc: "Bungkus" },
+            { id: 9, name: "Conext (Bungkus)", category: "Rokok", price: 23000, desc: "Bungkus" },
+            { id: 10, name: "Aslah (Bungkus)", category: "Rokok", price: 15000, desc: "Bungkus" },
+            
+            { id: 11, name: "ABC Plus (Biasa)", category: "Minuman", price: 1500, desc: "Sachet Biasa" },
+            { id: 12, name: "ABC Plus (Seduh)", category: "Minuman", price: 3000, desc: "Seduh Gelas" },
+            { id: 13, name: "Creamy Latte (Biasa)", category: "Minuman", price: 2500, desc: "Sachet Biasa" },
+            { id: 14, name: "Creamy Latte (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 15, name: "Coffeemix (Biasa)", category: "Minuman", price: 2500, desc: "Sachet Biasa" },
+            { id: 16, name: "Coffeemix (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 17, name: "White Koffie (Biasa)", category: "Minuman", price: 2500, desc: "Sachet Biasa" },
+            { id: 18, name: "White Koffie (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 19, name: "ABC Susu (Biasa)", category: "Minuman", price: 2500, desc: "Sachet Biasa" },
+            { id: 20, name: "ABC Susu (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 21, name: "Energen (Biasa)", category: "Minuman", price: 3000, desc: "Sachet Biasa" },
+            { id: 22, name: "Energen (Seduh)", category: "Minuman", price: 5000, desc: "Seduh Gelas" },
+            { id: 23, name: "Indomilk (Biasa)", category: "Minuman", price: 2000, desc: "Sachet Biasa" },
+            { id: 24, name: "Indomilk (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 25, name: "Frisian Flag (Biasa)", category: "Minuman", price: 2000, desc: "Sachet Biasa" },
+            { id: 26, name: "Frisian Flag (Seduh)", category: "Minuman", price: 4000, desc: "Seduh Gelas" },
+            { id: 27, name: "Nutrisari", category: "Minuman", price: 3000, desc: "Sachet" },
+            { id: 28, name: "Teajus", category: "Minuman", price: 1000, desc: "Sachet" },
+            { id: 29, name: "Mariteh", category: "Minuman", price: 1000, desc: "Sachet" },
+            { id: 30, name: "Marimas", category: "Minuman", price: 1000, desc: "Sachet" },
+            { id: 31, name: "Frenta", category: "Minuman", price: 1000, desc: "Sachet" },
+            { id: 32, name: "Pop Ice", category: "Minuman", price: 2000, desc: "Sachet" },
+            { id: 33, name: "Teh Pucuk", category: "Minuman", price: 5000, desc: "Botol" },
+            { id: 34, name: "Air Mineral Kecil", category: "Minuman", price: 4000, desc: "Botol" },
+            { id: 35, name: "Air Mineral Besar", category: "Minuman", price: 6000, desc: "Botol" },
+            { id: 84, name: "Es Campur", category: "Minuman", price: 5000, desc: "Gelas" },
+            { id: 85, name: "Es Joss Susu", category: "Minuman", price: 5000, desc: "Gelas" },
+
+            { id: 36, name: "Telur (Biji)", category: "Bahan Pokok", price: 2500, desc: "Satuan" },
+            { id: 37, name: "Royco", category: "Bahan Pokok", price: 1000, desc: "Sachet (Beli 3: 2.000)" },
+            { id: 38, name: "ABC Kecap Manis", category: "Bahan Pokok", price: 1000, desc: "Sachet (Beli 3: 2.000)" },
+            { id: 39, name: "Masako", category: "Bahan Pokok", price: 1000, desc: "Sachet (Beli 3: 2.000)" },
+            { id: 47, name: "Gula Pasir", category: "Bahan Pokok", price: 6000, desc: "Per Ons/Bungkus" },
+            { id: 48, name: "Sasa", category: "Bahan Pokok", price: 1000, desc: "Bungkus" },
+            { id: 49, name: "Bihun", category: "Bahan Pokok", price: 3000, desc: "Bungkus" },
+            { id: 59, name: "Minyak Goreng", category: "Bahan Pokok", price: 7000, desc: "Bungkus" },
+            { id: 60, name: "Garam", category: "Bahan Pokok", price: 1000, desc: "Bungkus" },
+            { id: 71, name: "Bumbu Racik", category: "Bahan Pokok", price: 2000, desc: "Bungkus" },
+
+            { id: 61, name: "Pop Mie (Biasa)", category: "Mie", price: 6000, desc: "Biasa" },
+            { id: 62, name: "Pop Mie (Seduh)", category: "Mie", price: 8000, desc: "Seduh" },
+            { id: 63, name: "Indomie (Biasa)", category: "Mie", price: 4000, desc: "Biasa" },
+            { id: 64, name: "Indomie (Seduh)", category: "Mie", price: 6000, desc: "Seduh" },
+            { id: 65, name: "Indomie + Telur (Seduh)", category: "Mie", price: 8000, desc: "Seduh Pakai Telur" },
+            { id: 66, name: "Mie Sedap (Biasa)", category: "Mie", price: 4000, desc: "Biasa" },
+            { id: 67, name: "Mie Sedap (Seduh)", category: "Mie", price: 6000, desc: "Seduh" },
+            { id: 68, name: "Mie Sedap + Telur (Seduh)", category: "Mie", price: 8000, desc: "Seduh Pakai Telur" },
+            { id: 53, name: "Mie Gelas", category: "Mie", price: 2000, desc: "Bungkus" },
+
+            { id: 75, name: "Soto XL", category: "Soto", price: 10000, desc: "Porsi XL" },
+            { id: 76, name: "Soto L", category: "Soto", price: 7000, desc: "Porsi L" },
+            { id: 77, name: "Soto M", category: "Soto", price: 5000, desc: "Porsi M" },
+
+            { id: 78, name: "Pelecing XL", category: "Pelecing", price: 10000, desc: "Porsi XL" },
+            { id: 79, name: "Pelecing L", category: "Pelecing", price: 7000, desc: "Porsi L" },
+            { id: 80, name: "Pelecing M", category: "Pelecing", price: 5000, desc: "Porsi M" },
+
+            { id: 81, name: "Pecel XL", category: "Pecel", price: 10000, desc: "Porsi XL" },
+            { id: 82, name: "Pecel L", category: "Pecel", price: 7000, desc: "Porsi L" },
+            { id: 83, name: "Pecel M", category: "Pecel", price: 5000, desc: "Porsi M" },
+
+            { id: 40, name: "Klin", category: "Sabun", price: 1500, desc: "Sachet" },
+            { id: 41, name: "Daia", category: "Sabun", price: 1500, desc: "Sachet (Beli 4: 5.000)" },
+            { id: 42, name: "Downy", category: "Sabun", price: 1000, desc: "Sachet" },
+            { id: 43, name: "Gentle Gen", category: "Sabun", price: 1000, desc: "Sachet" },
+            { id: 57, name: "Ekonomi", category: "Sabun", price: 2000, desc: "Pcs" },
+            { id: 54, name: "Sabun GIV", category: "Sabun Mandi", price: 5000, desc: "Batang" },
+            { id: 55, name: "Sabun Lifebuoy", category: "Sabun Mandi", price: 5000, desc: "Batang" },
+
+            { id: 44, name: "Sampo Lifebuoy", category: "Sampo", price: 1000, desc: "Sachet" },
+            { id: 45, name: "Sampo Emeron", category: "Sampo", price: 1000, desc: "Sachet" },
+            { id: 46, name: "Sampo Hijab", category: "Sampo", price: 1000, desc: "Sachet" },
+            { id: 73, name: "Sampo Zink", category: "Sampo", price: 1000, desc: "Sachet" },
+
+            { id: 50, name: "Permen", category: "Permen", price: 500, desc: "Satuan" },
+            { id: 86, name: "Permen Kaki", category: "Permen", price: 500, desc: "Satuan" },
+
+            { id: 51, name: "Jajan 1000", category: "Snek", price: 1000, desc: "Pcs" },
+            { id: 52, name: "Pilus", category: "Snek", price: 1000, desc: "Pcs" },
+            { id: 58, name: "Cemilan Istimewa", category: "Snek", price: 2000, desc: "Pcs" },
+            { id: 69, name: "Enak", category: "Snek", price: 1000, desc: "Pcs" },
+
+            { id: 56, name: "Pepsodent", category: "Lainnya", price: 5000, desc: "Tube Pasta Gigi" },
+            { id: 70, name: "Aoka", category: "Lainnya", price: 2500, desc: "Roti Pcs" },
+            { id: 72, name: "Pampers Bayi", category: "Lainnya", price: 2500, desc: "Pcs" },
+            { id: 74, name: "Korek", category: "Lainnya", price: 2000, desc: "Pcs" },
+            { id: 87, name: "Kerupuk Kecil", category: "Lainnya", price: 500, desc: "Biji" },
+            { id: 88, name: "Kerupuk Besar", category: "Lainnya", price: 2000, desc: "Biji" },
+            { id: 89, name: "Kerupuk Sapi", category: "Lainnya", price: 6000, desc: "Bungkus" }
+        ];
+
+        let cart = [];
+        let debtList = [];
+        let paymentMethod = 'tunai';
+        let currentCategory = 'Semua';
+        let db, auth, userId, appId;
+
+        function saveLocalDebts() {
+            try { localStorage.setItem('warung_swag_debts', JSON.stringify(debtList)); } catch (e) {}
+        }
+
+        function loadLocalDebts() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('warung_swag_debts') || '[]');
+                if (Array.isArray(saved)) debtList = saved;
+            } catch (e) { debtList = []; }
+        }
+
+        // Inisialisasi Kategori Buttons
+        const categories = ["Semua", "Rokok", "Minuman", "Bahan Pokok", "Mie", "Soto", "Pelecing", "Pecel", "Sabun", "Sabun Mandi", "Sampo", "Permen", "Snek", "Lainnya"];
+
+        function renderCategoryButtons() {
+            const container = document.getElementById('category-buttons');
+            container.innerHTML = categories.map(cat => `
+                <button onclick="filterByCategory('${cat}')" id="cat-btn-${cat}" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${cat === currentCategory ? 'bg-amber-500 text-slate-950 shadow' : 'bg-[#0b1f14] text-emerald-200 border border-[#1f4732] hover:bg-[#1f4732]' }">
+                    ${cat}
+                </button>
+            `).join('');
+        }
+
+        window.filterByCategory = function(category) {
+            currentCategory = category;
+            document.getElementById('search-input').value = '';
+            renderCategoryButtons();
+            
+            const listEl = document.getElementById('product-list');
+            const titleEl = document.getElementById('list-title');
+            const countEl = document.getElementById('result-count');
+
+            titleEl.innerText = `Kategori: ${category}`;
+            const filtered = category === 'Semua' ? productDatabase : productDatabase.filter(p => p.category === category);
+            countEl.innerText = `${filtered.length} Barang`;
+
+            renderProductGrid(filtered);
+        }
+
+        function renderProductGrid(items) {
+            const listEl = document.getElementById('product-list');
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="col-span-full text-center py-8 text-emerald-600 text-xs">Tidak ada barang dalam kategori ini.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(p => `
+                <div onclick="addToCart(${p.id})" class="bg-[#0b1f14] hover:bg-[#143825] border border-[#1f4732] hover:border-amber-400 p-3 rounded-xl flex justify-between items-center cursor-pointer transition shadow-sm">
+                    <div>
+                        <h4 class="font-semibold text-xs text-white">${p.name}</h4>
+                        <span class="text-[9px] text-amber-400/90 bg-amber-500/10 px-1.5 py-0.5 rounded">${p.desc}</span>
+                    </div>
+                    <div class="text-right">
+                        <span class="font-bold text-amber-400 text-xs">Rp ${p.price.toLocaleString('id-ID')}</span>
+                        <div class="text-[9px] text-emerald-400 flex items-center gap-0.5 justify-end mt-0.5">
+                            <i class="ph ph-plus-circle"></i> Tambah
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Muat kasbon lokal terlebih dahulu sebagai cadangan offline
+        loadLocalDebts();
+
+        // Inisialisasi Firebase Cloud
+        try {
+            const firebaseConfig = JSON.parse(__firebase_config);
+            const app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+            appId = typeof __app_id !== 'undefined' ? __app_id : 'warung-swag-pos';
+
+            const initAuth = async () => {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            };
+            initAuth();
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    userId = user.uid;
+                    loadDebtsFromCloud();
+                }
+            });
+        } catch (e) {
+            console.log("Mode Offline Lokal Aktif");
+        }
+
+        // Jalankan saat load
+        window.onload = function() {
+            renderCategoryButtons();
+            filterByCategory('Semua');
+            loadLocalDebts();
+            renderDebtList();
+        }
+
+        // Navigasi Tab
+        window.switchTab = function(tab) {
+            const secKasir = document.getElementById('section-kasir');
+            const secHutang = document.getElementById('section-hutang');
+            const btnKasir = document.getElementById('tab-btn-kasir');
+            const btnHutang = document.getElementById('tab-btn-hutang');
+
+            if (tab === 'kasir') {
+                secKasir.classList.remove('hidden');
+                secHutang.classList.add('hidden');
+                btnKasir.className = "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow transition";
+                btnHutang.className = "px-3 py-1.5 rounded-lg bg-[#143825] text-emerald-200 font-medium text-xs flex items-center gap-1.5 hover:bg-[#1f4732] transition";
+            } else {
+                secHutang.classList.remove('hidden');
+                secKasir.classList.add('hidden');
+                btnHutang.className = "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow transition";
+                btnKasir.className = "px-3 py-1.5 rounded-lg bg-[#143825] text-emerald-200 font-medium text-xs flex items-center gap-1.5 hover:bg-[#1f4732] transition";
+                renderDebtList();
+            }
+        }
+
+        // Pencarian Real-Time
+        window.handleSearch = function() {
+            const keyword = document.getElementById('search-input').value.toLowerCase().trim();
+            const titleEl = document.getElementById('list-title');
+            const countEl = document.getElementById('result-count');
+
+            if (!keyword) {
+                filterByCategory('Semua');
+                return;
+            }
+
+            currentCategory = '';
+            renderCategoryButtons();
+
+            const filtered = productDatabase.filter(p => p.name.toLowerCase().includes(keyword));
+            titleEl.innerText = `Pencarian: "${keyword}"`;
+            countEl.innerText = `${filtered.length} Barang`;
+            renderProductGrid(filtered);
+        }
+
+        // Keranjang Logika
+        window.addToCart = function(id) {
+            const prod = productDatabase.find(p => p.id === id);
+            if (!prod) return;
+
+            const existing = cart.find(i => i.id === id);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ ...prod, qty: 1 });
+            }
+            renderCart();
+        }
+
+        window.updateQty = function(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (!item) return;
+            item.qty += change;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== id);
+            }
+            renderCart();
+        }
+
+        window.clearCart = function() {
+            cart = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const cartList = document.getElementById('cart-list');
+            const totalEl = document.getElementById('cart-total');
+
+            if (cart.length === 0) {
+                cartList.innerHTML = `<div class="text-center py-6 text-emerald-700 text-xs">Keranjang masih kosong. Pilih barang dari kategori di atas.</div>`;
+                totalEl.innerText = 'Rp0';
+                return;
+            }
+
+            let total = 0;
+            cartList.innerHTML = cart.map(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                    <div class="bg-[#0b1f14] p-2.5 rounded-xl border border-[#1f4732] flex justify-between items-center">
+                        <div class="flex-1 pr-2">
+                            <div class="font-medium text-xs text-white">${item.name}</div>
+                            <div class="text-[10px] text-amber-400">Rp ${item.price.toLocaleString('id-ID')}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="updateQty(${item.id}, -1)" class="w-6 h-6 bg-[#143825] hover:bg-[#1f4732] rounded text-white font-bold text-xs flex items-center justify-center">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateQty(${item.id}, 1)" class="w-6 h-6 bg-[#143825] hover:bg-[#1f4732] rounded text-white font-bold text-xs flex items-center justify-center">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.innerText = `Rp ${total.toLocaleString('id-ID')}`;
+        }
+
+        // Pembayaran Modal
+        window.openCheckoutModal = function() {
+            if (cart.length === 0) {
+                showAlert('Keranjang Kosong', 'Pilih barang terlebih dahulu sebelum melanjutkan pembayaran.', 'error');
+                return;
+            }
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            document.getElementById('modal-total-text').innerText = `Rp ${total.toLocaleString('id-ID')}`;
+            document.getElementById('cash-input').value = '';
+            document.getElementById('change-text').innerText = 'Rp0';
+            document.getElementById('debtor-name').value = '';
+            setPaymentMethod('tunai');
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        window.closeCheckoutModal = function() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        window.setPaymentMethod = function(method) {
+            paymentMethod = method;
+            const btnTunai = document.getElementById('btn-method-tunai');
+            const btnHutang = document.getElementById('btn-method-hutang');
+            const secTunai = document.getElementById('section-tunai');
+            const secHutang = document.getElementById('section-hutang-pembayaran');
+
+            if (method === 'tunai') {
+                btnTunai.className = "py-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs transition";
+                btnHutang.className = "py-3 rounded-xl border border-[#1f4732] bg-[#0b1f14] text-emerald-400 font-semibold text-xs transition";
+                secTunai.classList.remove('hidden');
+                secHutang.classList.add('hidden');
+            } else {
+                btnHutang.className = "py-3 rounded-xl border border-amber-500 bg-amber-500/20 text-amber-300 font-bold text-xs transition";
+                btnTunai.className = "py-3 rounded-xl border border-[#1f4732] bg-[#0b1f14] text-emerald-400 font-semibold text-xs transition";
+                secHutang.classList.remove('hidden');
+                secTunai.classList.add('hidden');
+            }
+        }
+
+        window.setCash = function(amt) {
+            document.getElementById('cash-input').value = amt;
+            calculateChange();
+        }
+
+        window.calculateChange = function() {
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+            const cash = parseFloat(document.getElementById('cash-input').value) || 0;
+            const change = cash - total;
+            const changeEl = document.getElementById('change-text');
+
+            if (change >= 0) {
+                changeEl.innerText = `Rp ${change.toLocaleString('id-ID')}`;
+                changeEl.className = "text-sm font-bold text-emerald-400";
+            } else {
+                changeEl.innerText = `Kurang Rp ${Math.abs(change).toLocaleString('id-ID')}`;
+                changeEl.className = "text-sm font-bold text-rose-400";
+            }
+        }
+
+        window.processPaymentFinal = async function() {
+            const total = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+            if (paymentMethod === 'tunai') {
+                const cash = parseFloat(document.getElementById('cash-input').value) || 0;
+                if (cash < total) {
+                    showAlert('Kurang', 'Uang tunai tidak mencukupi!', 'warning');
+                    return;
+                }
+                closeCheckoutModal();
+                clearCart();
+                document.getElementById('search-input').value = '';
+                filterByCategory('Semua');
+                showAlert('Berhasil', 'Transaksi Tunai Sukses!', 'success');
+            } else {
+                const name = document.getElementById('debtor-name').value.trim();
+                if (!name) {
+                    showAlert('Nama Pelanggan Kosong', 'Masukkan nama customer yang kasbon terlebih dahulu.', 'error');
+                    return;
+                }
+
+                const newDebt = {
+                    name: name,
+                    items: [...cart],
+                    total: total,
+                    date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+                    status: 'Belum Lunas'
+                };
+
+                // Simpan ke daftar lokal TERLEBIH DAHULU agar langsung muncul di Buku Hutang.
+                const localDebt = { id: 'local_' + Date.now(), ...newDebt };
+                debtList.push(localDebt);
+                saveLocalDebts();
+                renderDebtList();
+
+                // Jika Firebase tersedia, simpan juga ke cloud sebagai backup.
+                if (db && userId) {
+                    try {
+                        await addDoc(collection(db, 'artifacts', appId, 'users', userId, 'debts'), newDebt);
+                    } catch (e) {
+                        console.warn('Firebase gagal menyimpan kasbon, data lokal tetap tersimpan.', e);
+                    }
+                }
+
+                closeCheckoutModal();
+                clearCart();
+                document.getElementById('search-input').value = '';
+                filterByCategory('Semua');
+                showAlert('Berhasil', `Kasbon ${name} berhasil disimpan!`, 'success');
+            }
+        }
+
+        // Buku Hutang
+        function loadDebtsFromCloud() {
+            // Selalu tampilkan data lokal terlebih dahulu.
+            loadLocalDebts();
+            renderDebtList();
+
+            if (!db || !userId) return;
+            try {
+                onSnapshot(collection(db, 'artifacts', appId, 'users', userId, 'debts'), (snapshot) => {
+                    const cloudDebts = [];
+                    snapshot.forEach(docSnap => {
+                        cloudDebts.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+
+                    // Jangan menghapus data lokal jika cloud kosong/gagal.
+                    if (cloudDebts.length > 0) {
+                        const localOnly = debtList.filter(local => String(local.id).startsWith('local_'));
+                        debtList = [...cloudDebts, ...localOnly];
+                        saveLocalDebts();
+                        renderDebtList();
+                    }
+                }, (error) => {
+                    console.warn('Gagal membaca Buku Hutang dari Firebase. Menggunakan penyimpanan lokal.', error);
+                    loadLocalDebts();
+                    renderDebtList();
+                });
+            } catch (e) {
+                loadLocalDebts();
+                renderDebtList();
+            }
+        }
+
+        window.renderDebtList = function() {
+            const listEl = document.getElementById('debt-list');
+            const totalEl = document.getElementById('total-debt-amount');
+            const keyword = document.getElementById('search-debt').value.toLowerCase().trim();
+
+            const filtered = debtList.filter(d => d.name.toLowerCase().includes(keyword) && d.status === 'Belum Lunas');
+            const totalPiutang = filtered.reduce((sum, d) => sum + d.total, 0);
+            totalEl.innerText = `Rp ${totalPiutang.toLocaleString('id-ID')}`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-emerald-700 text-xs">Tidak ada catatan hutang aktif.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(d => `
+                <div class="bg-[#0b1f14] border border-[#1f4732] p-3.5 rounded-xl flex flex-col gap-2.5">
+                    <div class="flex justify-between items-start">
+                        <div>
+                            <h4 class="font-bold text-xs text-white">${d.name}</h4>
+                            <span class="text-[9px] text-emerald-500">${d.date}</span>
+                        </div>
+                        <span class="font-extrabold text-rose-400 text-xs">Rp ${d.total.toLocaleString('id-ID')}</span>
+                    </div>
+                    <div class="text-[11px] text-emerald-300/80 bg-[#143825] p-2 rounded-lg">
+                        ${d.items.map(i => `${i.qty}x ${i.name}`).join(', ')}
+                    </div>
+                    <div class="flex justify-end">
+                        <button onclick="settleDebt('${d.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold flex items-center gap-1">
+                            <i class="ph ph-check"></i> Lunasi Hutang
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.settleDebt = async function(id) {
+            try {
+                // Hapus dari tampilan/local terlebih dahulu agar langsung hilang.
+                debtList = debtList.filter(d => String(d.id) !== String(id));
+                saveLocalDebts();
+                renderDebtList();
+
+                // Jika data berasal dari Firebase, hapus juga dari cloud.
+                if (db && userId && !String(id).startsWith('local_')) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'users', userId, 'debts', id));
+                }
+                showAlert('Lunas', 'Hutang berhasil dilunasi!', 'success');
+            } catch (e) {
+                showAlert('Error', 'Gagal melunasi hutang.', 'error');
+            }
+        }
+
+        function showAlert(title, msg, type) {
+            const icon = document.getElementById('alert-icon');
+            const isError = type === 'error' || type === 'warning';
+            icon.className = isError
+                ? 'w-10 h-10 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-2.5 text-lg'
+                : 'w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-2.5 text-lg';
+            icon.innerHTML = isError ? '<i class="ph ph-x"></i>' : '<i class="ph ph-check"></i>';
+            document.getElementById('alert-title').innerText = title;
+            document.getElementById('alert-message').innerText = msg;
+            document.getElementById('custom-alert').classList.remove('hidden');
+        }
+
+        window.closeAlert = function() {
+            document.getElementById('custom-alert').classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
